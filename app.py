@@ -1,7 +1,7 @@
 """Randabhängigkeit: gleiche Korrelation, anderes Risiko - interaktive Konzept-Demo
 Sebastian Hanisch - Operations Research und Machine Learning
 
-Neuntes Stück der Korrelations-Reihe. Die Nachfrage zweier Standorte hat in zwei Welten dieselben Ränder und dieselbe Korrelationszahl, aber eine andere Kopula (Gauß oder t): exakte bedingte
+Neuntes Stück der Korrelations-Reihe. Die Nachfrage zweier Standorte hat in zwei Welten dieselben Ränder und denselben Korrelationsparameter ρ, aber eine andere Kopula (Gauß oder t): exakte bedingte
 Wahrscheinlichkeit gleichzeitiger Spitzen, Summe und Pooling-Gewinn, Rangmaße und ein Rangschätzer des Randes aus n Wochen.
 
 Lauffähig mit: streamlit run app.py
@@ -77,7 +77,7 @@ with st.container(key="kopf"):
 st.markdown(
     """
 **Neuntes Stück der Korrelations-Reihe** und **die erste Demo, die Kopulas als Gegenstand hat**. Die wöchentliche Nachfrage zweier Standorte hat in zwei Welten **dieselben Ränder** (jeder Standort für sich
-normalverteilt) und **dieselbe Korrelationszahl**, aber eine andere **Kopula**, das heißt eine andere Art, wie die beiden zusammenhängen. Die Frage der Stücke 1 bis 8 war, was eine Zahl über die **Mitte**
+normalverteilt) und **denselben Korrelationsparameter ρ** (und damit dasselbe Kendall-τ; Pearsons Korrelation weicht leicht ab), aber eine andere **Kopula**, das heißt eine andere Art, wie die beiden zusammenhängen. Die Frage der Stücke 1 bis 8 war, was eine Zahl über die **Mitte**
 sagt. Hier geht es um den **Rand**: Wie wahrscheinlich ist es, dass **beide** Standorte in derselben Woche eine Spitze haben, und was folgt daraus für den gemeinsamen Sicherheitsbestand?
 
 Weiter unten: fünf Experimente (**🔬**), **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**. Den Pooling-Gewinn als Funktion der Korrelation zeigt `standort-bestand-demo`, den
@@ -91,7 +91,7 @@ with st.expander("So funktioniert es", expanded=True):
 | Begriff | Was er hier bedeutet |
 |---|---|
 | **Kopula** | Der Teil des Zusammenhangs zweier Größen, der übrig bleibt, wenn man jede für sich auf ihre Rangordnung bringt. Zwei Welten können gleiche Ränder und gleiche Korrelationszahl haben und trotzdem eine verschiedene Kopula. |
-| **Gauß-Kopula** | Der Zusammenhang, den eine gemeinsame Normalverteilung mit Parameter ρ hat. Spitzen treffen selten zusammen. |
+| **Gauß-Kopula** | Der Zusammenhang, den eine gemeinsame Normalverteilung mit Parameter ρ hat. Spitzen treffen seltener zusammen als bei der t-Kopula. |
 | **t-Kopula** | Dieselbe Idee mit einem gemeinsamen, zufälligen Schwankungsfaktor der Stärke ν (wenige Freiheitsgrade = starke Schwankung): Spitzen treten eher gemeinsam auf. |
 | **P(B oben \| A oben)** | Die Wahrscheinlichkeit, dass der zweite Standort ebenfalls über seiner Schwelle liegt, wenn es der erste tut. Die Schwelle ist das Niveau q (z. B. 99 % der Wochen liegen darunter). Hier **exakt** gerechnet, nicht gezählt. |
 | **Randabhängigkeitskoeffizient λ** | Der Grenzwert dieser Wahrscheinlichkeit, wenn die Schwelle gegen das Äußerste wandert. Bei der Gauß-Kopula ist er 0 (**asymptotische Unabhängigkeit**), bei der t-Kopula größer als 0. |
@@ -137,14 +137,14 @@ cols[2].metric("λ der t-Kopula", de(a.lam), help="Grenzwert der bedingten Wahrs
 cols = st.columns(3)
 cols[0].metric("Pooling-Gewinn, Gauß", f"{100 * a.sums['gauss']['gain']:.1f} %".replace(".", ","), help="Quantil der Summe zum Niveau 99,9 % gegen zwei getrennte Bestände (exakt).")
 cols[1].metric("Pooling-Gewinn, t-Kopula", f"{100 * a.sums['t']['gain']:.1f} %".replace(".", ","), help=f"Wie links, simuliert aus {thousands(C.LIVE_SUM_PAIRS)} Paaren.")
-cols[2].metric("Kendalls τ (beide Kopulas)", de(K.tau_from_rho(settings.rho)), help="τ = 2/π · arcsin ρ gilt für jede elliptische Kopula; die Zahlen aus den Wochen dieses Laufs stehen unter dem Diagramm.")
+cols[2].metric("Kendalls τ (beide Kopulas)", de(K.tau_from_rho(settings.rho)), help="τ = 2/π · arcsin ρ gilt für Kopulas elliptischer Verteilungen ohne Punktmassen (Gauß und t gehören dazu); die Zahlen aus den Wochen dieses Laufs stehen unter dem Diagramm.")
 left, right = st.columns(2)
 with left:
     st.plotly_chart(build_scatter(a.xg, a.yg, a.c, "#4c78a8", "Gauß-Kopula"), width="stretch", key="main_gauss")
 with right:
     st.plotly_chart(build_scatter(a.xt, a.yt, a.c, "#e45756", f"t-Kopula, ν = {settings.nu}"), width="stretch", key="main_t")
 st.caption("Jeder Punkt ist eine Woche (Nachfrage der Standorte A und B, normiert). Gestrichelt: die Schwelle zum gewählten Niveau. Rot hervorgehoben: Wochen, in denen beide Standorte darüber liegen. "
-           "Beide Bilder haben dieselben Ränder und dieselbe Korrelationszahl; sie nutzen dieselben Zufallszahlen.")
+           "Beide Bilder haben dieselben Ränder und denselben Parameter ρ; sie nutzen dieselben Zufallszahlen.")
 kind, text = ev.verdict_main(a)
 getattr(st, kind)(text)
 curves = _curves(settings.rho)
@@ -181,7 +181,7 @@ st.plotly_chart(build_cond_curves(e1_curves, C.COND_NUS), width="stretch", key="
 kind, text = ev.verdict_curves(e1_curves, C.COND_NUS[0])
 getattr(st, kind)(text)
 st.caption("Die Gauß-Kurve sinkt mit dem Niveau, ohne sich schnell der 0 zu nähern: der Koeffizient λ = 0 sagt nichts über die Wahrscheinlichkeiten bei den Niveaus, die Daten überhaupt erreichen. "
-           "Die t-Kurven nähern sich ihrem λ von oben bei 90 % liegen die t-Kurven mit kleinem ν höher als die Gauß-Kurve (bis zum 1,4-Fachen), die mit ν = 30 kaum.")
+           "Die t-Kurven nähern sich ihrem λ von oben; bei 90 % liegen die t-Kurven mit kleinem ν höher als die Gauß-Kurve (bis zum 1,4-Fachen), die mit ν = 30 kaum.")
 
 st.markdown("---")
 
@@ -257,7 +257,7 @@ rows_md += [f"| {r['nu']} | {de(r['lambda'], 4)} | " + " | ".join(de(v) for v in
 st.markdown("\n".join(rows_md))
 kind, text = ev.verdict_nu(table)
 getattr(st, kind)(text)
-st.caption("λ geht mit wachsendem ν gegen 0, die bedingten Wahrscheinlichkeiten bei den erreichbaren Niveaus aber viel langsamer: eine t-Kopula mit ν = 30 hat ein kaum sichtbares λ und liegt bei 99,9 % und ρ = 0,5 doch um das 1,5-Fache über der Gauß-Kopula, bei ρ = 0,9 nur noch um etwa 8 %.")
+st.caption("λ geht mit wachsendem ν gegen 0, die bedingten Wahrscheinlichkeiten bei den erreichbaren Niveaus aber viel langsamer: eine t-Kopula mit ν = 30 hat ein kaum sichtbares λ und liegt bei 99,9 % und ρ = 0,5 doch beim 1,5-Fachen der Gauß-Kopula, bei ρ = 0,9 nur noch um etwa 8 % darüber.")
 
 st.markdown("---")
 
@@ -268,9 +268,9 @@ st.markdown(
     r"""
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Es gibt nur zwei Kopulas** | echte Abhängigkeit kann schief sein (Spitzen oben häufiger als unten, etwa die Kopulas nach Clayton oder Gumbel); die Demo zeigt nur die beiden symmetrischen | – |
+| **Es gibt nur zwei Kopulas** | echte Abhängigkeit kann schief sein (gemeinsame Spitzen oben häufiger als unten wie bei der Gumbel-Kopula, oder umgekehrt wie bei der Clayton-Kopula); die Demo zeigt nur die beiden symmetrischen | – |
 | **Die Ränder sind normalverteilt** | echte Nachfrage hat andere Ränder; die Kopula ist unabhängig davon, die Summe aber nicht (Experiment 2) | Ränder getrennt anpassen |
-| **ρ ist für beide Welten gleich** | das ist die Fragestellung (gleiche Zahl, anderer Rand); in der Praxis kennt man ρ nicht und schätzt es mit Fehler (Stück 1) | Stück 1 |
+| **ρ ist für beide Welten gleich** | das ist die Fragestellung (gleicher Parameter, anderer Rand); in der Praxis kennt man ρ nicht und schätzt es mit Fehler (Stück 1) | Stück 1 |
 | **Der Rangschätzer ist das Schätzverfahren** | er zeigt, was Daten hergeben, nicht das beste Verfahren; Maximum-Likelihood-Anpassung der Kopula und Extremwerttheorie mit Tail-Index liefern mehr, brauchen aber Modellannahmen | – |
 | **Die Wochen sind unabhängig und gleich verteilt** | Autokorrelation und Trends ändern alle Zahlen (Stück 4) | Stück 4 |
 | **Die Simulation der Summenquantile ist genau** | die t-Zahlen der Live-Ansicht stammen aus 100 000 Paaren und rauschen beim Pooling-Gewinn um etwa ± 1 Prozentpunkt (bei großem ρ und ν kann die Reihenfolge von Gauß und t kippen); das Raster nutzt 4 · 1 000 000 | – |
@@ -311,7 +311,7 @@ $$ P(Y > c \mid X > c) = \frac{1}{1-q}\int_c^\infty f_\nu(x)\;\bar t_{\nu+1}\!\l
 
 $$ \lambda_t = 2\, t_{\nu+1}\!\left(-\sqrt{\frac{(\nu+1)(1-\rho)}{1+\rho}}\right) $$
 
-**Rangmaß.** Kendalls $\tau$ ist bei jeder elliptischen Kopula dieselbe Funktion von $\rho$:
+**Rangmaß.** Kendalls $\tau$ ist bei den Kopulas elliptischer Verteilungen ohne Punktmassen dieselbe Funktion von $\rho$:
 
 $$ \tau = \frac{2}{\pi}\arcsin\rho $$
 
@@ -325,7 +325,7 @@ $$ \hat\lambda(k) = \frac{1}{k}\sum_{i=1}^{n}\mathbf 1\{R_i > n-k,\ S_i > n-k\} 
 
 Er schätzt $P(Y \text{ oben} \mid X \text{ oben})$ beim Niveau $1 - k/n$, nicht $\lambda$ selbst.
 
-**Quellen.** In dieser Fassung sind keine Literaturangaben ausgewiesen; die Formeln sind durch unabhängige Rechenwege (Tests gegen scipy) und die Messungen der Experimente gestützt.
+**Quellen.** Embrechts, P., Lindskog, F., McNeil, A. (2001): *Modelling Dependence with Copulas and Applications to Risk Management*, ETH Zürich (Theorem 5.4: Kendalls τ; Abschnitt 5.3: Randabhängigkeitskoeffizient der t-Kopula; Abschnitt 6: Gumbel und Clayton). Die übrigen Formeln sind durch unabhängige Rechenwege (Tests gegen scipy) und die Messungen der Experimente gestützt.
         """
     )
 

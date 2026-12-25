@@ -201,7 +201,7 @@ def _ratio(a: float, b: float) -> str:
 
 
 def verdict_main(a: Analysis) -> tuple[str, str]:
-    """Kernfrage der Hauptansicht: gleiche Korrelationszahl, gleiche Ränder, wie oft stehen beide Standorte zugleich oben, und was sagt die exakte Rechnung?"""
+    """Kernfrage der Hauptansicht: gleiches ρ, gleiche Ränder, wie oft stehen beide Standorte zugleich oben, und was sagt die exakte Rechnung?"""
     s = a.settings
     (og, bg), (ot, bt) = a.quadrant["gauss"], a.quadrant["t"]
     eg, et = a.exact["gauss"], a.exact["t"]
@@ -218,12 +218,12 @@ def verdict_measures(a: Analysis) -> tuple[str, str]:
     m = a.measures
     text = (f"Gauß-Kopula: Pearson **{_num(m['gauss']['pearson'])}**, Spearman **{_num(m['gauss']['spearman'])}**, Kendall **{_num(m['gauss']['kendall'])}**; "
             f"t-Kopula: Pearson **{_num(m['t']['pearson'])}**, Spearman **{_num(m['t']['spearman'])}**, Kendall **{_num(m['t']['kendall'])}**. "
-            f"Kendalls τ ist bei jeder elliptischen Kopula dieselbe Funktion von ρ ({_num(K.tau_from_rho(a.settings.rho))}); keine der drei Zahlen zeigt den Rand.")
+            f"Kendalls τ ist bei beiden Kopulas dieselbe Funktion von ρ ({_num(K.tau_from_rho(a.settings.rho))}); keine der drei Zahlen zeigt den Rand.")
     return "info", text
 
 
 def verdict_sums(a: Analysis) -> tuple[str, str]:
-    """Summe beider Standorte: Überschreitung der Schranke und Pooling-Gewinn bei gleicher Korrelationszahl."""
+    """Summe beider Standorte: Überschreitung der Schranke und Pooling-Gewinn bei gleichem ρ."""
     g, t = a.sums["gauss"], a.sums["t"]
     text = (f"Summe beider Standorte: Schranke {C.SUM_BOUND:g} wird bei der Gauß-Kopula mit Wahrscheinlichkeit **{_num(g['exceed'], 5)}** überschritten, bei der t-Kopula mit **{_num(t['exceed'], 5)}** "
             f"({_ratio(t['exceed'], g['exceed'])}). Das Quantil der Summe zum Niveau {_level(C.SUM_LEVELS[1])} ist {_num(g['quantiles'][1], 2)} gegen {_num(t['quantiles'][1], 2)}; "

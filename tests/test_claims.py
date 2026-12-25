@@ -203,4 +203,4 @@ def test_claim_the_preset_help_texts_quote_exact_and_grid_numbers(grid):
     assert f"in {_p(est['accuracy'])} % der Fälle" in h["Wie viele Jahre Daten?"]
     assert f"exakt beim Niveau 95 % sind {_c(K.cond_exceed_gauss(0.95, 0.5), 3)} und {_c(K.cond_exceed_t(0.95, 0.5, 3), 3)}" in h["Wie viele Jahre Daten?"]
     text = h["Fast Gauß (ν = 30)"]
-    assert f"λ ist nur {_c(K.lambda_t(0.5, 30), 4)}" in text and f"mit {_c(K.cond_exceed_t(0.999, 0.5, 30), 3)} noch um das {_c(K.cond_exceed_t(0.999, 0.5, 30) / g999, 1)}-Fache" in text and f"Gauß-Kopula ({_c(g999, 3)})" in text
+    assert f"λ ist nur {_c(K.lambda_t(0.5, 30), 4)}" in text and f"mit {_c(K.cond_exceed_t(0.999, 0.5, 30), 3)} noch beim {_c(K.cond_exceed_t(0.999, 0.5, 30) / g999, 1)}-Fachen" in text and f"Gauß-Kopula ({_c(g999, 3)})" in text

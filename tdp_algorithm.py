@@ -1,6 +1,6 @@
 """Kern: Gauß- und t-Kopula mit Normal-Rändern, bedingte Überschreitungswahrscheinlichkeit (exakt per Quadratur), Randabhängigkeitskoeffizient, Summe und Pooling-Gewinn, Rangschätzer des Randes.
 
-Ohne scipy zur Laufzeit: die t-Verteilungsfunktion (ganzzahlige Freiheitsgrade) steht als endliche Summe (Abramowitz/Stegun 26.7.3 und 26.7.4) vektorisiert da, das Normal-Quantil
+Ohne scipy zur Laufzeit: die t-Verteilungsfunktion (ganzzahlige Freiheitsgrade) steht als endliche Summe vektorisiert da, das Normal-Quantil
 als Acklam-Näherung mit einem Newton-Schritt. Zufall, Pearson und Spearman kommen aus den wörtlichen Kopien von pearson-demo (prs_*.py)."""
 
 import math
@@ -261,7 +261,7 @@ def kendall_tau(x, y) -> float:
 
 
 def tau_from_rho(rho: float) -> float:
-    """Kendalls τ jeder elliptischen Kopula mit Parameter rho: 2/π · arcsin(rho)."""
+    """Kendalls τ der Kopula einer elliptischen Verteilung ohne Punktmassen mit Parameter rho: 2/π · arcsin(rho)."""
     return 2.0 / math.pi * math.asin(rho)
 
 

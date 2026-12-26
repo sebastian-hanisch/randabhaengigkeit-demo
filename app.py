@@ -85,6 +85,17 @@ Exponenten schwerer Ränder **einer** Größe `potenzgesetz-test-demo`, Abhängi
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gleiche-korrelation-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Zwei Standorte verkaufen jede Woche unterschiedlich viel. Wie sehr sie gemeinsam steigen und fallen, fasst man gern in einer **Korrelation** zusammen. Diese Demo zeigt, dass die Zahl nicht reicht, wenn es darauf ankommt, wie oft beide gleichzeitig eine Spitze haben. Zwei erfundene Welten haben je Standort dieselbe Verteilung und denselben eingestellten Korrelationswert, aber eine andere Art der Verbindung. In der einen schwankt jede Woche zusätzlich ein gemeinsamer Unruhefaktor. Dort treffen Spitzen öfter zusammen, und ein gemeinsamer Sicherheitsbestand bringt weniger. Aus wenigen Jahren Wochendaten lässt sich nur unsicher erkennen, in welcher Welt man ist. Alles ist simuliert.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/gleiche-korrelation-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert es", expanded=True):
     st.markdown(
         r"""
@@ -283,6 +294,24 @@ st.caption("Alle Daten sind simuliert; Gauß- und t-Kopula sind Modellwahlen, ke
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gleiche-korrelation-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind zwei normierte Nachfragen $X$, $Y$ mit Standardnormal-Rändern, der Korrelationsparameter $\rho$ und eine Kopula (Gauß oder t). Gesucht ist, wie wahrscheinlich $Y$ über seiner Schwelle liegt, wenn $X$ darüber liegt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $X$, $Y$ | normierte wöchentliche Nachfragen der zwei Standorte |
+| $\rho$ | Parameter beider Kopulas |
+| $\nu$ | Freiheitsgrade der t-Kopula (wenige bedeuten starke gemeinsame Schwankung) |
+| $q$, $c$ | Niveau der Schwelle und die Schwelle auf der Skala der Kopula |
+| $\lambda$ | Randabhängigkeitskoeffizient, Grenzwert für $q \to 1$ |
+| $k$ | Zahl der höchsten Wochen beim Rangschätzer |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/gleiche-korrelation-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** $X, Y$ sind die normierten Nachfragen zweier Standorte mit Standardnormal-Rändern; $\Phi$, $\varphi$ sind Verteilungsfunktion und Dichte der Standardnormalverteilung, $t_\nu$ und $f_\nu$ Verteilungsfunktion und Dichte der
